@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Hub - Personal Health Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="script.js"defer></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>Health Hub</span>
+                </div>
+                <nav class="main-nav">
+                    <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a href="#profile" class="nav-link" data-section="profile">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                    <a href="#medications" class="nav-link" data-section="medications">
+                        <i class="fas fa-pills"></i> Medications
+                    </a>
+                    <a href="#appointments" class="nav-link" data-section="appointments">
+                        <i class="fas fa-calendar-check"></i> Appointments
+                    </a>
+                    <a href="#documents" class="nav-link" data-section="documents">
+                        <i class="fas fa-folder"></i> Documents
+                    </a>
+                    <a href="#assistant" class="nav-link" data-section="assistant">
+                        <i class="fas fa-robot"></i> Virtual Assistant
+                    </a>
+                </nav>
+                <div class="user-info">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationCount">0</span>
+                    </div>
+                    <div class="user-profile">
+                        <span id="currentUserName">Guest</span>
+                        <span class="patient-id" id="currentPatientId">---</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Welcome Section (First Time Users) -->
+            <section id="welcome-section" class="section welcome-section" style="display: none;">
+                <div class="welcome-card">
+                    <i class="fas fa-user-plus welcome-icon"></i>
+                    <h1>Welcome to Health Hub</h1>
+                    <p>Your comprehensive personal health management system</p>
+                    <button class="btn btn-primary btn-large" id="createProfileBtn">
+                        <i class="fas fa-plus-circle"></i> Create Your Profile
+                    </button>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-home"></i> Health Dashboard</h2>
+                    <button class="btn btn-primary" id="emergencyBtn">
+                        <i class="fas fa-exclamation-triangle"></i> Emergency SOS
+                    </button>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Quick Stats -->
+                    <div class="card stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="activeMedicationsCount">0</h3>
+                            <p>Active Medications</p>
+                        </div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="upcomingAppointmentsCount">0</h3>
+                            <p>Upcoming Appointments</p>
+                        </div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="todayRemindersCount">0</h3>
+                            <p>Reminders Today</p>
+                        </div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-file-medical"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="documentsCount">0</h3>
+                            <p>Medical Documents</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medication Reminders Today -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> Today's Medication Schedule</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="todayMedicationsSchedule" class="medication-schedule">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Analytics -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Health Trends</h3>
+                        <select id="healthTrendSelect" class="form-select">
+                            <option value="blood_pressure">Blood Pressure</option>
+                            <option value="blood_sugar">Blood Sugar</option>
+                            <option value="weight">Weight</option>
+                            <option value="heart_rate">Heart Rate</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="healthTrendChart" style="height: 300px;"></canvas>
+                    </div>
+                </div>
+
+                <!-- Health Goals Progress -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bullseye"></i> Health Goals</h3>
+                        <button class="btn btn-sm btn-primary" id="addGoalBtn">
+                            <i class="fas fa-plus"></i> Add Goal
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="healthGoalsList" class="goals-list">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Appointments -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-calendar-alt"></i> Upcoming Appointments</h3>
+                        <a href="#appointments" class="btn btn-sm btn-link" data-section="appointments">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div id="upcomingAppointmentsList" class="appointments-list">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile" class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user"></i> Personal Information</h2>
+                    <button class="btn btn-primary" id="editProfileBtn">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </button>
+                </div>
+
+                <div class="profile-grid">
+                    <!-- Personal Details -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-id-card"></i> Personal Details</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="personalInfoForm">
+                                <div class="form-group">
+                                    <label>Patient ID</label>
+                                    <input type="text" id="patientIdDisplay" class="form-control" "enter the patient id">
+                                </div>
+                                <div class="form-group">
+                                    <label>Full Name *</label>
+                                    <input type="text" id="fullName" class="form-control" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Date of Birth *</label>
+                                        <input type="date" id="dateOfBirth" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Gender *</label>
+                                        <select id="gender" class="form-control" required>
+                                            <option value="">Select</option>
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Blood Type</label>
+                                        <select id="bloodType" class="form-control">
+                                            <option value="">Select</option>
+                                            <option value="A+">A+</option>
+                                            <option value="A-">A-</option>
+                                            <option value="B+">B+</option>
+                                            <option value="B-">B-</option>
+                                            <option value="AB+">AB+</option>
+                                            <option value="AB-">AB-</option>
+                                            <option value="O+">O+</option>
+                                            <option value="O-">O-</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Phone Number *</label>
+                                        <input type="tel" id="phone" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Address *</label>
+                                    <input type="email" id="email" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Address</label>
+                                    <textarea id="address" class="form-control" rows="2"></textarea>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Medical History -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-notes-medical"></i> Medical History</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Known Allergies</label>
+                                <textarea id="allergies" class="form-control" rows="2" placeholder="e.g., Penicillin, Peanuts, Latex"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Chronic Conditions</label>
+                                <textarea id="chronicConditions" class="form-control" rows="2" placeholder="e.g., Diabetes, Hypertension, Asthma"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Past Surgeries</label>
+                                <textarea id="pastSurgeries" class="form-control" rows="2" placeholder="e.g., Appendectomy (2018), Knee Surgery (2020)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Contact -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-phone-square"></i> Emergency Contact</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Contact Name *</label>
+                                <input type="text" id="emergencyContactName" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Contact Phone *</label>
+                                <input type="tel" id="emergencyContactPhone" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insurance Information -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-shield-alt"></i> Insurance Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Insurance Provider</label>
+                                <input type="text" id="insuranceProvider" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Policy Number</label>
+                                <input type="text" id="insuranceNumber" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary btn-large" id="saveProfileBtn">
+                        <i class="fas fa-save"></i> Save Profile
+                    </button>
+                </div>
+            </section>
+
+            <!-- Medications Section -->
+            <section id="medications" class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-pills"></i> Medication Management</h2>
+                    <button class="btn btn-primary" id="addMedicationBtn">
+                        <i class="fas fa-plus"></i> Add Medication
+                    </button>
+                </div>
+
+                <!-- Active Medications -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-capsules"></i> Active Medications</h3>
+                        <button class="btn btn-sm btn-secondary" id="checkInteractionsBtn">
+                            <i class="fas fa-exclamation-circle"></i> Check Interactions
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="activeMedicationsList" class="medications-list">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prescriptions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-prescription"></i> Prescriptions</h3>
+                        <button class="btn btn-sm btn-primary" id="addPrescriptionBtn">
+                            <i class="fas fa-plus"></i> Add Prescription
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="prescriptionsList" class="prescriptions-list">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appointments Section -->
+            <section id="appointments" class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-calendar-check"></i> Appointments</h2>
+                    <button class="btn btn-primary" id="scheduleAppointmentBtn">
+                        <i class="fas fa-plus"></i> Schedule Appointment
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-calendar-alt"></i> Your Appointments</h3>
+                        <select id="appointmentFilterSelect" class="form-select">
+                            <option value="all">All Appointments</option>
+                            <option value="scheduled">Scheduled</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <div id="appointmentsList" class="appointments-list">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Documents Section -->
+            <section id="documents" class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-folder"></i> Document Vault</h2>
+                    <button class="btn btn-primary" id="uploadDocumentBtn">
+                        <i class="fas fa-upload"></i> Upload Document
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-file-medical"></i> Medical Documents</h3>
+                        <select id="documentTypeFilter" class="form-select">
+                            <option value="all">All Documents</option>
+                            <option value="lab_report">Lab Reports</option>
+                            <option value="xray">X-rays & Scans</option>
+                            <option value="certificate">Certificates</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <div id="documentsList" class="documents-grid">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Records -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-heartbeat"></i> Vital Signs History</h3>
+                        <button class="btn btn-sm btn-primary" id="addVitalSignBtn">
+                            <i class="fas fa-plus"></i> Record Vitals
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="vitalSignsList" class="vitals-list">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Virtual Assistant Section -->
+            <section id="assistant" class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-robot"></i> Virtual Doctor Assistant</h2>
+                </div>
+
+                <div class="assistant-grid">
+                    <!-- Symptom Checker -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-stethoscope"></i> Symptom Checker</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="assistant-description">Describe your symptoms and get preliminary health guidance</p>
+                            <div class="form-group">
+                                <label>What symptoms are you experiencing?</label>
+                                <textarea id="symptomsInput" class="form-control" rows="4" placeholder="Describe your symptoms in detail..."></textarea>
+                            </div>
+                            <button class="btn btn-primary" id="analyzeSymptomBtn">
+                                <i class="fas fa-search"></i> Analyze Symptoms
+                            </button>
+                            <div id="symptomAnalysisResult" class="result-box" style="display: none;">
+                                <!-- Results will be displayed here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Q&A -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-question-circle"></i> Health Questions</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="assistant-description">Ask health-related questions and get instant answers</p>
+                            <div class="chat-container" id="healthChatContainer">
+                                <div class="chat-messages" id="chatMessages">
+                                    <!-- Chat messages will appear here -->
+                                </div>
+                            </div>
+                            <div class="chat-input-container">
+                                <input type="text" id="healthQuestionInput" class="form-control" placeholder="Ask a health question...">
+                                <button class="btn btn-primary" id="sendQuestionBtn">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Health Tips -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-lightbulb"></i> Daily Health Tips</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="healthTipsList" class="health-tips-list">
+                                <!-- Health tips will be displayed here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medication Interaction Checker -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Drug Interaction Check</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="assistant-description">Check for potential interactions between medications</p>
+                            <div id="interactionCheckResult" class="interaction-result">
+                                <button class="btn btn-secondary" id="runInteractionCheckBtn">
+                                    <i class="fas fa-sync"></i> Check My Medications
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Add Medication Modal -->
+    <div id="medicationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-pills"></i> Add Medication</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="medicationForm">
+                    <div class="form-group">
+                        <label>Medication Name *</label>
+                        <input type="text" id="medicationName" class="form-control" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Dosage *</label>
+                            <input type="text" id="medicationDosage" class="form-control" placeholder="e.g., 500mg" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Frequency *</label>
+                            <select id="medicationFrequency" class="form-control" required>
+                                <option value="">Select</option>
+                                <option value="once_daily">Once Daily</option>
+                                <option value="twice_daily">Twice Daily</option>
+                                <option value="three_times_daily">Three Times Daily</option>
+                                <option value="four_times_daily">Four Times Daily</option>
+                                <option value="as_needed">As Needed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Reminder Times (comma separated)</label>
+                        <input type="text" id="medicationTimes" class="form-control" placeholder="e.g., 08:00, 20:00">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date *</label>
+                            <input type="date" id="medicationStartDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>End Date</label>
+                            <input type="date" id="medicationEndDate" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Prescribing Doctor</label>
+                        <input type="text" id="prescribingDoctor" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Purpose/Condition</label>
+                        <input type="text" id="medicationPurpose" class="form-control" placeholder="What is this medication for?">
+                    </div>
+                    <div class="form-group">
+                        <label>Special Instructions</label>
+                        <textarea id="medicationInstructions" class="form-control" rows="2" placeholder="e.g., Take with food"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Refills Remaining</label>
+                        <input type="number" id="refillsRemaining" class="form-control" min="0" value="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">Cancel</button>
+                <button class="btn btn-primary" id="saveMedicationBtn">
+                    <i class="fas fa-save"></i> Save Medication
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Appointment Modal -->
+    <div id="appointmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-calendar-plus"></i> Schedule Appointment</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label>Doctor Name *</label>
+                        <input type="text" id="appointmentDoctor" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Specialty</label>
+                        <select id="appointmentSpecialty" class="form-control">
+                            <option value="">Select Specialty</option>
+                            <option value="general">General Practitioner</option>
+                            <option value="cardiology">Cardiology</option>
+                            <option value="dermatology">Dermatology</option>
+                            <option value="neurology">Neurology</option>
+                            <option value="orthopedics">Orthopedics</option>
+                            <option value="pediatrics">Pediatrics</option>
+                            <option value="psychiatry">Psychiatry</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date *</label>
+                            <input type="date" id="appointmentDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Time *</label>
+                            <input type="time" id="appointmentTime" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <input type="text" id="appointmentLocation" class="form-control" placeholder="Clinic/Hospital name and address" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Reason for Visit *</label>
+                        <textarea id="appointmentReason" class="form-control" rows="2" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="appointmentNotes" class="form-control" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">Cancel</button>
+                <button class="btn btn-primary" id="saveAppointmentBtn">
+                    <i class="fas fa-save"></i> Schedule Appointment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Vital Signs Modal -->
+    <div id="vitalSignModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-heartbeat"></i> Record Vital Signs</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="vitalSignForm">
+                    <div class="form-group">
+                        <label>Date & Time</label>
+                        <input type="datetime-local" id="vitalDate" class="form-control">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Blood Pressure</label>
+                            <input type="text" id="bloodPressure" class="form-control" placeholder="e.g., 120/80">
+                        </div>
+                        <div class="form-group">
+                            <label>Heart Rate (bpm)</label>
+                            <input type="number" id="heartRate" class="form-control" placeholder="e.g., 72">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Blood Sugar (mg/dL)</label>
+                            <input type="number" id="bloodSugar" class="form-control" placeholder="e.g., 95">
+                        </div>
+                        <div class="form-group">
+                            <label>Weight (kg)</label>
+                            <input type="number" id="weight" class="form-control" step="0.1" placeholder="e.g., 70.5">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Temperature (°C)</label>
+                        <input type="number" id="temperature" class="form-control" step="0.1" placeholder="e.g., 37.0">
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="vitalNotes" class="form-control" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">Cancel</button>
+                <button class="btn btn-primary" id="saveVitalSignBtn">
+                    <i class="fas fa-save"></i> Save Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Health Goal Modal -->
+    <div id="healthGoalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-bullseye"></i> Add Health Goal</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="healthGoalForm">
+                    <div class="form-group">
+                        <label>Goal Title *</label>
+                        <input type="text" id="goalTitle" class="form-control" placeholder="e.g., Lose 5kg" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Goal Type *</label>
+                        <select id="goalType" class="form-control" required>
+                            <option value="">Select Type</option>
+                            <option value="weight_loss">Weight Loss</option>
+                            <option value="exercise">Exercise</option>
+                            <option value="medication_adherence">Medication Adherence</option>
+                            <option value="blood_pressure">Blood Pressure Control</option>
+                            <option value="blood_sugar">Blood Sugar Control</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Current Value</label>
+                            <input type="text" id="currentValue" class="form-control" placeholder="e.g., 75kg">
+                        </div>
+                        <div class="form-group">
+                            <label>Target Value *</label>
+                            <input type="text" id="targetValue" class="form-control" placeholder="e.g., 70kg" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" id="goalStartDate" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Target Date *</label>
+                            <input type="date" id="goalTargetDate" class="form-control" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">Cancel</button>
+                <button class="btn btn-primary" id="saveHealthGoalBtn">
+                    <i class="fas fa-save"></i> Save Goal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency SOS Modal -->
+    <div id="emergencyModal" class="modal">
+        <div class="modal-content emergency-modal">
+            <div class="modal-header emergency-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Emergency Information</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="emergency-info">
+                    <h4>Patient Information</h4>
+                    <p><strong>Name:</strong> <span id="emergencyName">---</span></p>
+                    <p><strong>Patient ID:</strong> <span id="emergencyPatientId">---</span></p>
+                    <p><strong>Blood Type:</strong> <span id="emergencyBloodType">---</span></p>
+                    <p><strong>Known Allergies:</strong> <span id="emergencyAllergies">---</span></p>
+                    <p><strong>Chronic Conditions:</strong> <span id="emergencyConditions">---</span></p>
+                    
+                    <h4 class="mt-3">Emergency Contact</h4>
+                    <p><strong>Contact Name:</strong> <span id="emergencyContactNameDisplay">---</span></p>
+                    <p><strong>Contact Phone:</strong> <span id="emergencyContactPhoneDisplay">---</span></p>
+                    
+                    <h4 class="mt-3">Current Medications</h4>
+                    <div id="emergencyMedications">---</div>
+                </div>
+                <div class="emergency-actions">
+                    <a href="tel:911" class="btn btn-danger btn-large">
+                        <i class="fas fa-phone"></i> Call Emergency (911)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
